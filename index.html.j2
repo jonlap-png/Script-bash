@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Информация о сервере</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      margin: 0;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+    }
+
+    h1 {
+      color: #2456a6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    td {
+      padding: 14px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    td:first-child {
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Характеристики управляемого компьютера</h1>
+
+    <table>
+      <tr>
+        <td>Hostname</td>
+        <td>{{ ansible_hostname }}</td>
+      </tr>
+      <tr>
+        <td>IP-адрес</td>
+        <td>{{ ansible_default_ipv4.address | default('Not detected') }}</td>
+      </tr>
+      <tr>
+        <td>Процессор</td>
+        <td>{{ ansible_processor[2] | default('Not detected') }}</td>
+      </tr>
+      <tr>
+        <td>Количество CPU</td>
+        <td>{{ ansible_processor_vcpus }}</td>
+      </tr>
+      <tr>
+        <td>Оперативная память</td>
+        <td>{{ ansible_memtotal_mb }} MB</td>
+      </tr>
+      <tr>
+        <td>Первый HDD / SSD</td>
+        <td>{{ first_disk_name }} — {{ first_disk_size }}</td>
+      </tr>
+    </table>
+
+    <p>Информация сформирована автоматически с помощью Ansible и Jinja2.</p>
+  </div>
+</body>
+
+</html>
