@@ -1,23 +1,28 @@
 
 ---
-- name: Change system MOTD
+- name: Configure dynamic system MOTD
   hosts: local
   become: true
+  gather_facts: true
 
   vars:
     motd_message: |
-      ======================================
-          Welcome to Ubuntu 24.04 LTS!
-          Server managed by Ansible.
-          Have a productive day!
-      ======================================
+      ==========================================
+           WELCOME TO UBUNTU 24.04 LTS
+      ==========================================
+
+      Hostname: {{ ansible_hostname }}
+      IP address: {{ ansible_default_ipv4.address }}
+
+      Have a nice day, System Administrator!
+
+      ==========================================
 
   tasks:
-    - name: Set custom MOTD message
+    - name: Set dynamic MOTD message
       ansible.builtin.copy:
         content: "{{ motd_message }}"
         dest: /etc/motd
         owner: root
         group: root
         mode: '0644'
-
