@@ -1,0 +1,23 @@
+
+---
+- name: Change system MOTD
+  hosts: local
+  become: true
+
+  vars:
+    motd_message: |
+      ======================================
+          Welcome to Ubuntu 24.04 LTS!
+          Server managed by Ansible.
+          Have a productive day!
+      ======================================
+
+  tasks:
+    - name: Set custom MOTD message
+      ansible.builtin.copy:
+        content: "{{ motd_message }}"
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: '0644'
+
