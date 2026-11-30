@@ -1,0 +1,19 @@
+
+---
+- name: Install and configure Tuned
+  hosts: local
+  become: true
+
+  tasks:
+    - name: Install tuned package
+      ansible.builtin.apt:
+        name: tuned
+        state: present
+        update_cache: true
+
+    - name: Enable and start tuned service
+      ansible.builtin.systemd:
+        name: tuned
+        enabled: true
+        state: started
+
