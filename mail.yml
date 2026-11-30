@@ -1,0 +1,73 @@
+
+---
+- name: Install Apache and UFW
+  ansible.builtin.apt:
+    name:
+      - "{{ apache_package }}"
+      - ufw
+    state: present
+    update_cache: true
+
+- name: Detect first physical disk
+  ansible.builtin.set_fact:
+    first_disk_name: >-
+      {{
+        ansible_devices.keys()
+        | select('match', '^(sd[a-z]+|vd[a-z]+|xvd[a-z]+|nvme[0-9]+n[0-9]+)$')
+        | list
+        | first
+        | default('unknown')
+      }}
+
+- name: Set first disk size
+  ansible.builtin.set_fact:
+    first_disk_size: >-
+      {{
+        ansible_devices[first_disk_name].size
+        if first_disk_name != 'unknown'
+        else 'Not detected'
+      }}
+
+- name: Create Apache virtual host configuration
+  ansible.builtin.template:
+    src: 000-default.conf.j2
+    dest: /etc/apache2/sites-available/000-default.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart Apache
+
+- name: Create index.html from Jinja2 template
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ apache_document_root }}/index.html"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Allow HTTP traffic on port 80
+  community.general.ufw:
+    rule: allow
+    port: "{{ apache_http_port | string }}"
+    proto: tcp
+
+- name: Enable and start Apache
+  ansible.builtin.systemd:
+    name: "{{ apache_service }}"
+    enabled: true
+    state: started
+
+- name: Apply pending Apache handlers
+  ansible.builtin.meta: flush_handlers
+
+- name: Check Apache website availability
+  ansible.builtin.uri:
+    url: "http://127.0.0.1:{{ apache_http_port }}"
+    method: GET
+    status_code: 200
+    return_content: true
+  register: apache_http_check
+
+- name: Display website check result
+  ansible.builtin.debug:
+    msg: "Apache HTTP status: {{ apache_http_check.status }}"
