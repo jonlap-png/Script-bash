@@ -1,0 +1,25 @@
+
+---
+- name: Download and extract archive
+  hosts: local
+  become: true
+
+  tasks:
+    - name: Create directory for extraction
+      ansible.builtin.file:
+        path: /opt/hello
+        state: directory
+        mode: '0755'
+
+    - name: Download GNU Hello archive
+      ansible.builtin.get_url:
+        url: https://ftp.gnu.org/gnu/hello/hello-2.12.tar.gz
+        dest: /tmp/hello-2.12.tar.gz
+        mode: '0644'
+
+    - name: Extract downloaded archive
+      ansible.builtin.unarchive:
+        src: /tmp/hello-2.12.tar.gz
+        dest: /opt/hello
+        remote_src: true
+        creates: /opt/hello/hello-2.12
